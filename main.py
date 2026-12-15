@@ -1,0 +1,5 @@
+print("JOO NETWORK")
+print("Welcome to JOO NETWORK")
+print("Network Tools")
+print("Internet Settings")
+print("Version 1.0")

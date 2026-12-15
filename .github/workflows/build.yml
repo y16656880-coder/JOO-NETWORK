@@ -10,42 +10,43 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v5
+      - name: Setup Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: actions/setup-python@v6
+      - name: Setup Python
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+
+      - name: Verify Python
+        run: |
+          python --version
+          which python
+          python -m pip --version
 
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip
-          pip install buildozer==1.5.0 cython==0.29.36
+          python -m pip install --upgrade pip
+          python -m pip install buildozer==1.5.0 cython==0.29.36
 
       - name: Prepare Android SDK
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           SOURCE="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           SDKMANAGER="$(find "$SOURCE/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager not found"
-            exit 1
-          fi
-
           mkdir -p "$SDK/cmdline-tools/latest"
           cp -a "$(dirname "$(dirname "$SDKMANAGER")")/." "$SDK/cmdline-tools/latest/"
-
           mkdir -p "$SDK/tools/bin"
           cat > "$SDK/tools/bin/sdkmanager" <<EOF
           #!/bin/bash
           exec "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "\$@"
           EOF
           chmod +x "$SDK/tools/bin/sdkmanager"
-
           yes | "$SDK/tools/bin/sdkmanager" --licenses
           "$SDK/tools/bin/sdkmanager" "platform-tools" "platforms;android-33" "build-tools;35.0.0"
 
